@@ -1,0 +1,177 @@
+/* Reset específico del widget */
+.mhc-widget {
+    --mhc-bg: #f8fafc;
+    --mhc-header-bg: #1e293b;
+    --mhc-bot-bg: #ffffff;
+    --mhc-user-bg: #3b82f6;
+    --mhc-font: system-ui, -apple-system, sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    font-family: var(--mhc-font);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    background: var(--mhc-bg);
+}
+
+/* Header */
+.mhc-header {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem 1rem;
+    background: var(--mhc-header-bg);
+    color: #fff;
+}
+.mhc-header .mhc-avatar { font-size: 1.3rem; }
+.mhc-header .mhc-title  { flex: 1; font-weight: 600; font-size: .95rem; }
+.mhc-header .mhc-minimize {
+    background: none; border: none; color: blue;
+}
+
+/* ── Cabecera ── */
+.mhc-header .mhc-minimize {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0 .25rem;
+    transition: color .15s;
+}
+.mhc-header .mhc-minimize:hover {
+    color: #fff;
+}
+
+/* ── Cuerpo (mensajes) ── */
+.mhc-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    scroll-behavior: smooth;
+}
+
+/* Burbujas de mensaje */
+.mhc-msg {
+    max-width: 80%;
+    padding: .55rem .85rem;
+    border-radius: 12px;
+    font-size: .9rem;
+    line-height: 1.45;
+    word-wrap: break-word;
+    animation: mhc-pop .2s ease-out;
+}
+
+@keyframes mhc-pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.mhc-bot {
+    align-self: flex-start;
+    background: var(--mhc-bot-bg);
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+}
+
+.mhc-user {
+    align-self: flex-end;
+    background: var(--mhc-user-bg);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+/* Indicador "escribiendo…" */
+.mhc-typing {
+    display: inline-flex;
+    gap: 4px;
+    padding: .6rem .9rem;
+    background: var(--mhc-bot-bg);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+}
+.mhc-typing span {
+    width: 7px; height: 7px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: mhc-bounce 1.2s infinite;
+}
+.mhc-typing span:nth-child(2) { animation-delay: .15s; }
+.mhc-typing span:nth-child(3) { animation-delay: .30s; }
+
+@keyframes mhc-bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30%           { transform: translateY(-5px); }
+}
+
+/* ── Footer (form) ── */
+.mhc-footer {
+    display: flex;
+    align-items: flex-end;
+    gap: .5rem;
+    padding: .7rem 1rem;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.mhc-input {
+    flex: 1;
+    resize: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-family: inherit;
+    font-size: .9rem;
+    outline: none;
+    transition: border-color .15s;
+}
+.mhc-input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+
+.mhc-send {
+    flex-shrink: 0;
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    background: var(--mhc-user-bg);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform .1s, background .15s;
+}
+.mhc-send:hover  { background: #2563eb; transform: scale(1.05); }
+.mhc-send:active { transform: scale(.95); }
+.mhc-send:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* ── Estado minimizado ── */
+.mhc-widget.mhc-minimized .mhc-body,
+.mhc-widget.mhc-minimized .mhc-footer {
+    display: none;
+}
+.mhc-widget.mhc-minimized {
+    height: auto !important;
+}
+.mhc-widget.mhc-minimized .mhc-minimize::after {
+    content: '+';
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    .mhc-widget {
+        position: fixed;
+        bottom: 10px; left: 10px; right: 10px;
+        margin: 0;
+        z-index: 9999;
+        height: 60vh !important;
+    }
+    .mhc-msg { max-width: 90%; }
+}
