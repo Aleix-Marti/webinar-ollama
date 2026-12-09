@@ -271,16 +271,88 @@ La solución fiable: **poner la información dentro de las instrucciones del mod
 
 ### Opción A · Con un Modelfile (disponible para cualquier aplicación)
 
-```bash
-mkdir -p ~/demo && cd ~/demo
-# copia aquí el fichero config/Modelfile de este repositorio
-ollama create recepcion-olivar -f Modelfile
+Un **Modelfile** es una receta: indica el modelo base (`FROM`), los parámetros (`PARAMETER`) y las instrucciones del sistema (`SYSTEM`). Con él, Ollama crea un modelo nuevo con nombre propio. El de este repositorio está en [`config/Modelfile`](config/Modelfile):
 
-ollama run recepcion-olivar "¿Hay algún teléfono de contacto?"
+```
+FROM gemma3:4b
+PARAMETER temperature 0
+PARAMETER num_ctx 4096
+SYSTEM """Eres el recepcionista virtual de la Casa Rural El Olivar.
+Responde SIEMPRE en español, en 1-3 frases, usando SOLO los datos de la FICHA.
+...
+FICHA
+- Alojamientos: ...
+"""
+```
+
+**1. Lleva el Modelfile al servidor.** Elige una de estas tres formas:
+
+```bash
+# a) Clonar el repositorio en el servidor
+git clone https://github.com/TU_USUARIO/ia-wordpress-ionos.git ~/ia-wordpress-ionos
+mkdir -p ~/demo && cp ~/ia-wordpress-ionos/config/Modelfile ~/demo/
+
+# b) Copiarlo desde tu ordenador (ejecútalo en tu ordenador, no en el servidor)
+scp config/Modelfile root@IP_DEL_SERVIDOR:~/demo/Modelfile
+
+# c) Crearlo a mano en el servidor y pegar el contenido
+mkdir -p ~/demo && nano ~/demo/Modelfile
+```
+
+Si usas la opción b, crea antes la carpeta en el servidor con `mkdir -p ~/demo`.
+
+**2. Comprueba que tienes el modelo base** (el de la línea `FROM`):
+
+```bash
+ollama list | grep gemma3   # si no aparece: ollama pull gemma3:4b
+```
+
+**3. Crea el modelo:**
+
+```bash
+ollama create recepcion-olivar -f ~/demo/Modelfile
+ollama list                  # debe aparecer recepcion-olivar:latest
+```
+
+Es muy rápido: no descarga nada, reutiliza `gemma3:4b` y solo guarda las instrucciones y los parámetros.
+
+**4. Pruébalo:**
+
+```bash
+ollama run recepcion-olivar "¿Hay algún teléfono de contacto?"   # 600 000 111
+ollama run recepcion-olivar "¿Puedo llevar mi perro a la Casa Grande?"   # no, solo en El Pajar
 ollama run recepcion-olivar "¿Tenéis wifi?"   # debe responder que no dispone de esa información
 ```
 
-El modelo `recepcion-olivar` vive en Ollama: aparece en Open WebUI y lo puede usar cualquier plugin por la API.
+**5. Úsalo:** el modelo `recepcion-olivar` vive en Ollama. Aparece en el selector de modelos de Open WebUI (en un chat nuevo) y cualquier aplicación lo puede usar por la API:
+
+```bash
+curl -s http://localhost:11434/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"recepcion-olivar","messages":[{"role":"user","content":"¿A qué hora es el check-out?"}]}' \
+  | jq -r '.choices[0].message.content'
+```
+
+#### Ver, modificar o borrar el modelo
+
+```bash
+ollama show recepcion-olivar --modelfile    # el Modelfile completo
+ollama show recepcion-olivar --system       # solo las instrucciones
+ollama show recepcion-olivar --parameters   # temperatura, num_ctx…
+```
+
+Para **modificarlo**, edita el fichero y vuelve a crear el modelo con el **mismo nombre** (sustituye al anterior):
+
+```bash
+nano ~/demo/Modelfile
+ollama create recepcion-olivar -f ~/demo/Modelfile
+```
+
+Si ya no tienes el fichero, recupéralo del modelo con `ollama show recepcion-olivar --modelfile > ~/demo/Modelfile`. Antes de volver a crearlo, cambia la línea `FROM`: el fichero recuperado apunta a una ruta interna (`FROM /usr/share/ollama/.ollama/models/blobs/sha256-…`); sustitúyela por `FROM gemma3:4b`.
+
+Para **borrarlo**: `ollama rm recepcion-olivar` (el modelo base `gemma3:4b` no se borra).
+
+> Para adaptarlo a tu alojamiento, cambia solo el bloque `FICHA`. Mantén la instrucción de responder «No dispongo de esa información…» cuando falte un dato: es lo que evita que el modelo se invente respuestas.
 
 ### Opción B · Desde Open WebUI (sin terminal)
 
