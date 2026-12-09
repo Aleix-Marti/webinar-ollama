@@ -285,17 +285,13 @@ FICHA
 """
 ```
 
-**1. Lleva el Modelfile al servidor.** Elige una de estas tres formas:
+**1. Lleva el Modelfile al servidor.** Elige una de estas formas:
 
 ```bash
-# a) Clonar el repositorio en el servidor
-git clone https://github.com/TU_USUARIO/ia-wordpress-ionos.git ~/ia-wordpress-ionos
-mkdir -p ~/demo && cp ~/ia-wordpress-ionos/config/Modelfile ~/demo/
-
-# b) Copiarlo desde tu ordenador (ejecútalo en tu ordenador, no en el servidor)
+# a) Copiarlo desde tu ordenador (ejecútalo en tu ordenador, no en el servidor)
 scp config/Modelfile root@IP_DEL_SERVIDOR:~/demo/Modelfile
 
-# c) Crearlo a mano en el servidor y pegar el contenido
+# b) Crearlo a mano en el servidor y pegar el contenido
 mkdir -p ~/demo && nano ~/demo/Modelfile
 ```
 
